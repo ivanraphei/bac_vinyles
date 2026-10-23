@@ -13,7 +13,20 @@ $router = new AltoRouter();
 
 $router->map('GET', '/', 'accueil');
 
-// TODO : toutes les autres routes (voir l'énoncé)
+// Mission 1 : Les Routes et les Pages
+// Ajout des routes manquantes pour les pages du site:
+
+$router->map('GET', '/catalogue', 'catalogue');
+$router->map('GET', '/vinyle/[i:id]', 'vinyle');
+$router->map('GET', '/connexion', 'connexion');
+$router->map('GET', '/inscription', 'inscription');
+$router->map('GET', '/panier', 'panier');
+$router->map('GET', '/admin', 'admin');
+/*
+$router->map('GET', '/deconnexion', 'deconnexion');
+$router->map('GET', '/admin/vinyle', 'admin_vinyle');
+$router->map('GET', '/admin/utilisateur', 'admin_utilisateur');
+*/
 
 $match = $router->match();
 if ($match !== false && is_callable($match['target'])) {
@@ -28,6 +41,15 @@ if ($match !== false && is_callable($match['target'])) {
 // =====================================================================
 
 function accueil() {
+    // Mission 2 : Accueil dynamique
+    $vinyles = require_once(FICHIER_VINYLES);
+    // Ici j'imagine que FICHIER_VINYLES est un fichier PHP qui retourne toutes information contenues dans: /data/vinyles.php
+    // Calcul du stock total de tous les vinyles
+    $totalStock = 0;
+    foreach ($vinyles as $vinyle) {
+        $totalStock += $vinyle['stock'];
+    }
+
     require_once(__DIR__ . "/views/accueil.php");
 }
 
@@ -36,6 +58,35 @@ function erreur() {
 }
 
 // TODO : les autres fonctions (une par route)
+
+// Mission 1 : Les Routes et les Pages
+// Ajout des fonctions manquantes pour les pages du site:
+
+function catalogue() {
+    require_once(__DIR__ . "/views/catalogue.php");
+}
+
+function vinyle($id) {
+    $vinyles = require_once(__DIR__ . "/data/vinyles.php");
+    $vinyle = $vinyles[$id];
+    require_once(__DIR__ . "/views/vinyle.php");
+}
+
+function connexion() {
+    require_once(__DIR__ . "/views/connexion.php");
+}
+
+function inscription() {
+    require_once(__DIR__ . "/views/inscription.php");
+}
+
+function panier() {
+    require_once(__DIR__ . "/views/panier.php");
+}
+
+function admin() {
+    require_once(__DIR__ . "/views/admin.php");
+}
 
 // =====================================================================
 //  OUTILS (fourni)

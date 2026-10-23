@@ -151,9 +151,10 @@
             <div class="platine" aria-hidden="true"><div class="disque"></div></div>
         </section>
 
+
         <section class="stats">
-            <div class="stat"><strong>12</strong><span>références</span></div>
-            <div class="stat"><strong>49</strong><span>disques en stock</span></div>
+            <div class="stat"><strong><?= count($vinyles) ?></strong><span>références</span></div>
+            <div class="stat"><strong><?= $totalStock ?></strong><span>disques en stock</span></div>
             <div class="stat"><strong>5</strong><span>genres</span></div>
         </section>
 
@@ -163,55 +164,27 @@
                 <a href="/catalogue">Tout voir →</a>
             </div>
             <div class="grille">
-                                                        <a class="carte" href="/vinyle/1">
-                        <div class="pochette" style="--couleur: #2b5f8a"><span class="pochette-titre">Kind of Blue</span></div>
+                <?php for ($i = 0; $i < 4; $i++) { ?>
+                    <a class="carte" href="/vinyle/<?= $vinyles[$i]['id'] ?>">
+                        <div class="pochette" style="--couleur: <?= $vinyles[$i]['couleur'] ?>"><span class="pochette-titre"><?= $vinyles[$i]['titre'] ?></span></div>
                         <div class="carte-infos">
-                            <span class="genre">jazz · 1959</span>
-                            <h3>Kind of Blue</h3>
-                            <p class="artiste">Miles Davis</p>
+                            <span class="genre"><?= $vinyles[$i]['genre'] ?> · <?= $vinyles[$i]['annee'] ?></span>
+                            <h3><?= $vinyles[$i]['titre'] ?></h3>
+                            <p class="artiste"><?= $vinyles[$i]['artiste'] ?></p>
                             <div class="carte-bas">
-                                <strong class="prix">25 €</strong>
-                                                                    <span class="badge badge--ok">En stock</span>
-                                                            </div>
-                        </div>
-                    </a>
-                                                        <a class="carte" href="/vinyle/2">
-                        <div class="pochette" style="--couleur: #b7864a"><span class="pochette-titre">Rumours</span></div>
-                        <div class="carte-infos">
-                            <span class="genre">rock · 1977</span>
-                            <h3>Rumours</h3>
-                            <p class="artiste">Fleetwood Mac</p>
-                            <div class="carte-bas">
-                                <strong class="prix">30 €</strong>
-                                                                    <span class="badge badge--ok">En stock</span>
-                                                            </div>
-                        </div>
-                    </a>
-                                                        <a class="carte" href="/vinyle/3">
-                        <div class="pochette" style="--couleur: #1d1d1d"><span class="pochette-titre">Random Access Memories</span></div>
-                        <div class="carte-infos">
-                            <span class="genre">electro · 2013</span>
-                            <h3>Random Access Memories</h3>
-                            <p class="artiste">Daft Punk</p>
-                            <div class="carte-bas">
-                                <strong class="prix">40 €</strong>
-                                                                    <span class="badge badge--bientot">Plus que 2 !</span>
-                                                            </div>
-                        </div>
-                    </a>
-                                                        <a class="carte" href="/vinyle/4">
-                        <div class="pochette" style="--couleur: #5a7d3a"><span class="pochette-titre">What's Going On</span></div>
-                        <div class="carte-infos">
-                            <span class="genre">soul · 1971</span>
-                            <h3>What's Going On</h3>
-                            <p class="artiste">Marvin Gaye</p>
-                            <div class="carte-bas">
-                                <strong class="prix">27 €</strong>
-                                                                    <span class="badge badge--epuise">Épuisé</span>
-                                                            </div>
-                        </div>
-                    </a>
+                                <strong class="prix"><?= $vinyles[$i]['prix'] ?> €</strong>
+                                <?php if ($vinyles[$i]['stock'] == 0) { ?>
+                                    <span class="badge badge--epuise">Épuisé</span>
+                                <?php } elseif ($vinyles[$i]['stock'] <= 2) { ?>
+                                    <span class="badge badge--bientot">Plus que <?= $vinyles[$i]['stock'] ?> !</span>
+                                <?php } else { ?>
+                                    <span class="badge badge--ok">En stock</span>
+                                <?php } ?>
                             </div>
+                        </div>
+                    </a>
+                <?php } ?>
+            </div>
         </section>
 
         <section class="panneau hasard">
