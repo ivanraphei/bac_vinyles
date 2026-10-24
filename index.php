@@ -63,12 +63,42 @@ function erreur() {
 // Ajout des fonctions manquantes pour les pages du site:
 
 function catalogue() {
+    $vinyles = require_once(FICHIER_VINYLES);// or __DIR__ . "/data/vinyles.php" (les deux fonctionnent)
+
+    //Mission 3 : Filtre par genre et recherche
+    $genre = isset($_GET["genre"]) ? $_GET["genre"] : "";
+    $recherche = isset($_GET["recherche"]) ? $_GET["recherche"] : "";
+
+    $resultats = [];
+    foreach ($vinyles as $vinyle) {
+        $genreOk = ($genre == "" || $vinyle["genre"] == $genre);
+        $rechercheOk = ($recherche == "" || stripos($vinyle['titre'] . " " . $vinyle['artiste'], $recherche) !== false);
+
+        if ($genreOk && $rechercheOk) {
+            $resultats[] = $vinyle;
+        }
+    }
+
     require_once(__DIR__ . "/views/catalogue.php");
 }
 
 function vinyle($id) {
-    $vinyles = require_once(__DIR__ . "/data/vinyles.php");
-    $vinyle = $vinyles[$id];
+    $vinyles = require_once(FICHIER_VINYLES);
+    
+    $vinyle = null;
+    // Ici j'utilise $viny et vinyle parce qu'en testant, $vinyle outrepasse touta les élements étant déja dan vinile et remplace à chaque fois le suivant alors que viny change à chaque pass.
+    foreach ($vinyles as $viny) {
+        if ($viny["id"] == $id) {
+            $vinyle = $viny;
+        }
+    }
+    
+    if ($vinyle == null) {
+        http_response_code(404);
+        erreur();
+        return;
+    }
+    
     require_once(__DIR__ . "/views/vinyle.php");
 }
 

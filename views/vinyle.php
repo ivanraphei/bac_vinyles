@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Abbey Road — Le Bac à Vinyles</title>
+    <title><?= $vinyle["titre"]?> — Le Bac à Vinyles</title>
     <style>
         :root { --encre: #1f1a14; --encre-douce: #6f655a; --papier: #f4eee3; --carton: #e9dfcf; --blanc: #fffdf8; --accent: #e4572e; --accent-fonce: #b83d1a; --vert: #2f7d4f; --ambre: #c98a12; --rouge: #b42318; --ligne: #dccfbb; --rayon: 14px; --titre: "Georgia", "Times New Roman", serif; --texte: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
         * { box-sizing: border-box; }
@@ -137,6 +137,8 @@
         .page-404 .disque { width: 180px; animation-duration: 1.5s; }
         @media (max-width: 800px) { .hasard { grid-template-columns: 1fr; } }
     </style>
+
+<!-- Mission 4: La page d'un vinyle-->
 </head>
 <body>
     <?php require __DIR__ . '/navbar.php'; ?>
@@ -144,36 +146,78 @@
         <a class="lien-retour" href="/catalogue">← Retour au catalogue</a>
 
         <div class="fiche">
-            <div class="pochette pochette--grande" style="--couleur: #3f7cac">
-                <span class="pochette-titre">Abbey Road</span>
+            <div class="pochette pochette--grande" style="--couleur: <?= $vinyle['couleur'] ?>">
+                <span class="pochette-titre"><?= $vinyle['titre'] ?></span>
             </div>
 
             <div class="fiche-infos">
-                <p class="surtitre">rock · 1969</p>
-                <h1>Abbey Road</h1>
-                <p class="fiche-artiste">The Beatles</p>
-                <p class="fiche-prix">32 €</p>
+                <span class="genre"><?= $vinyle['genre'] ?> · <?= $vinyle['annee'] ?></span>
+                <h1><?= $vinyle['titre'] ?></h1>
+                <p class="fiche-artiste"><?= $vinyle['artiste'] ?></p>
+                <p class="fiche-prix"><?= $vinyle['prix'] ?> €</p>
 
-                                    <span class="badge badge--ok">En stock</span>
-                
-                <button type="button" id="btn-description" class="lien-bouton">Lire la description ↓</button>
-                <p id="description" class="fiche-description" style="display: none">Le dernier album enregistré par les Beatles, avec son célèbre medley en face B.</p>
-
+                <?php if ($vinyle['stock'] == 0) { ?>
+                    <span class="badge badge--epuise">Épuisé</span>
+                    <?php } elseif ($vinyle['stock'] <= 2) { ?>
+                        <span class="badge badge--bientot">Plus que <?= $vinyle['stock'] ?> !</span>
+                        <?php } else { ?>
+                             <span class="badge badge--ok">En stock</span>
+                             <?php } ?>
+                             
+                             <button type="button" id="btn-description" class="lien-bouton">Lire la description ↓</button>
+                             <p id="description" class="fiche-description" style="display: none"><?= $vinyle['description'] ?></p>
+                             <?php if ($vinyle['stock'] == 0) : ?>
+                                <p class="info">Ce disque est épuisé. Repasse bientôt !</p>
+                                <?php else : ?>
                                     <form class="ajout-panier" action="/panier/ajouter" method="post">
-                        <input type="hidden" name="id" value="6">
-                        <input type="hidden" name="quantite" id="quantite" value="1">
-
-                        <div class="quantite" data-stock="3">
-                            <button type="button" id="moins">−</button>
-                            <span id="compteur">1</span>
-                            <button type="button" id="plus">+</button>
-                        </div>
-                        <button type="submit" class="bouton">Ajouter au panier</button>
-                        <p class="total-live">Total : <strong id="total" data-prix="32">32 €</strong></p>
-                    </form>
+                                        <input type="hidden" name="id" value="<?= $vinyle['id'] ?>">
+                                        <input type="hidden" name="quantite" id="quantite" value="1">
+                                        
+                                        <div class="quantite" data-stock="<?= $vinyle['stock'] ?>">
+                                            <button type="button" id="moins">−</button>
+                                            <span id="compteur">1</span>
+                                            <button type="button" id="plus">+</button>
+                                        </div>
+                                        <button type="submit" class="bouton">Ajouter au panier</button>
+                                        <p class="total-live">Total : <strong id="total" data-prix="<?= $vinyle['prix'] ?>"><?= $vinyle['prix'] ?> €</strong></p>
+                                    </form>
+                                <?php endif; ?>
                             </div>
-        </div>
+                        </div>
     </main>
     <?php require __DIR__ . '/footer.php'; ?>
+    
+                                <!-- Missions 5: Le compteur de quantité en javasript-->
+    <?php if ($vinyle['stock'] > 0) : ?>
+    <script>
+        const stock = <?= $vinyle['stock'] ?>;
+        const prix = <?= $vinyle['prix'] ?>;
+        let quantite = 1;
+
+        const compteur = document.querySelector('#compteur');
+        const champ = document.querySelector('#quantite');
+        const total = document.querySelector('#total');
+
+        function afficher() {
+            compteur.textContent = quantite;
+            champ.value = quantite;
+            total.textContent = (prix * quantite) + ' €';
+        }
+
+        document.querySelector('#plus').addEventListener('click', function () {
+            if (quantite < stock) {
+                quantite++;
+                afficher();
+            }
+        });
+
+        document.querySelector('#moins').addEventListener('click', function () {
+            if (quantite > 1) {
+                quantite--;
+                afficher();
+            }
+        });
+    </script>
+    <?php endif; ?>
 </body>
 </html>
